@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aplikasi Absensi Web Kelas 7B (2025–2026)</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#3498db">
+<style>
+  body { font-family: Arial, sans-serif; background: #f4f4f4; padding: 20px; }
+  h1, h2 { text-align: center; }
+  table { width: 100%; border-collapse: collapse; background: white; margin-top: 20px; }
+  th, td { border: 1px solid #ddd; padding: 8px; text-align: center; }
+  th { background-color: #3498db; color: white; }
+  button { margin: 2px; padding: 5px 10px; }
+  .hadir { background-color: #c8e6c9; }
+  .izin { background-color: #fff9c4; }
+  .sakit { background-color: #ffe0b2; }
+  .alpha { background-color: #ffcdd2; }
+</style>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('service-worker.js');
+}
+</script>
+</head>
+<body>
+<h1>📋 Aplikasi Absensi Kelas 7B</h1>
+<label for="namaLogin">Masukkan Nama Anda:</label>
+<input type="text" id="namaLogin" placeholder="Nama Lengkap">
+<button onclick="loginSiswa()">Login</button>
+<br><br>
+<label for="tanggal">Tanggal:</label>
+<input type="date" id="tanggal">
+<table>
+  <thead>
+    <tr>
+      <th>Nama Siswa</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody id="tabel-absensi"></tbody>
+</table>
+<br>
+<h2>Rekap Absensi</h2>
+<button onclick="tampilkanRekap()">Lihat Rekap</button>
+<div id="rekap-container"></div>
+<script>
+const siswa = ["ABI AHMAD TRIADI","AFGIL ALFARES","AHMAD FARIZ MAULANA","ALIFIANDRA PRADANA PUTRA","AMELIA PUTRI FEBRYANTI","ANNISA SEPTIANI SANUSI","ARUMI YUNIAR DWI ANGGRAENI","ASYIFA DIAN NAZILA","BUNGA CAMELLIA OCTAVIA","CYRILLA ZAHIRAH","DIRGANTARA PUTRO NUGROHO","FADHIL EKA SAPUTRA","FANNY KAMILA","HAIKAL AKBAR","HANIFAH PUTRI NATHANIA","JIBRIL MAULANA","JIHANE MOUBRANE","KHALISA NAURAH ZAFARANI","MALVIN ALL FAROH","MUHAMAD KHAIRIL IHSAN","MUHAMMAD AFLAH","MUHAMMAD ANRIYAS","MUHAMMAD FARIS JANUAR","MUHAMMAD FEBRIZIO ADITYA","MUHAMMAD TRI MAULANA","NADIRA AZZAHRA","NANDA YUSIANA","NAYAZKA ADZIRA","NURULHABSYI","ORION RAMADHAN PRAYOGO","RAFFA ARDIANSYAH","RENDI HERLAMBANG","RESYA THIFATUL SYARIFAH","SALMA HARYA WINANDA","SEKKAR LATIFAH QURANI","ZAHRA LALA ZHAAFIRAH"];
+let namaLogin = "";
+function loginSiswa() {
+  const namaInput = document.getElementById('namaLogin').value.trim().toUpperCase();
+  if (siswa.includes(namaInput)) {
+    namaLogin = namaInput;
+    buatTabel();
+  } else {
+    alert("Nama tidak ditemukan dalam daftar siswa.");
+  }
+}
+function buatTabel() {
+  const tbody = document.getElementById('tabel-absensi');
+  tbody.innerHTML = '';
+  siswa.forEach(nama => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${nama}</td><td>${nama === namaLogin ? `<button onclick=\"simpanStatus('${nama}','Hadir')\">Hadir</button><button onclick=\"simpanStatus('${nama}','Izin')\">Izin</button><button onclick=\"simpanStatus('${nama}','Sakit')\">Sakit</button><button onclick=\"simpanStatus('${nama}','Alpha')\">Alpha</button>` : ""}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+function simpanStatus(nama, status) {
+  const tgl = document.getElementById('tanggal').value;
+  if (!tgl) {
+    alert('Pilih tanggal terlebih dahulu');
+    return;
+  }
+  let data = JSON.parse(localStorage.getItem('absensi')) || {};
+  if (!data[tgl]) data[tgl] = {};
+  data[tgl][nama] = status;
+  localStorage.setItem('absensi', JSON.stringify(data));
+  alert(`Absensi ${nama} (${status}) tersimpan untuk ${tgl}`);
+}
+function tampilkanRekap() {
+  const data = JSON.parse(localStorage.getItem('absensi')) || {};
+  let html = '<table><thead><tr><th>Tanggal</th>' + siswa.map(s => `<th>${s}</th>`).join('') + '</tr></thead><tbody>';
+  for (let tgl in data) {
+    html += `<tr><td>${tgl}</td>`;
+    siswa.forEach(s => {
+      let status = data[tgl][s] || '';
+      let kelas = status.toLowerCase();
+      html += `<td class="${kelas}">${status}</td>`;
+    });
+    html += '</tr>';
+  }
+  html += '</tbody></table>';
+  document.getElementById('rekap-container').innerHTML = html;
+}
+document.getElementById('tanggal').valueAsDate = new Date();
+</script>
+</body>
+</html>
